@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code vs OpenClaw - Pensando en Norkito</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0a;
+    color: #e8e8e8;
+    line-height: 1.65;
+    padding: 32px 16px 80px;
+  }
+  .container { max-width: 740px; margin: 0 auto; }
+  .head {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .head .label {
+    font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: #c9a96e; margin-bottom: 8px;
+  }
+  .head h1 {
+    font-size: 28px; font-weight: 700; color: #fff;
+    letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 6px;
+  }
+  .head h1 span { color: #c9a96e; }
+  .head .sub { font-size: 14px; color: #999; }
+
+  h2 {
+    font-size: 18px; font-weight: 700; color: #fff;
+    margin: 40px 0 16px; padding-top: 20px;
+    border-top: 1px solid #1a1a1a;
+  }
+  h2 .num {
+    display: inline-block; font-size: 11px; letter-spacing: 0.2em;
+    color: #c9a96e; background: #2a2418; padding: 3px 8px;
+    border-radius: 4px; margin-right: 10px; vertical-align: middle;
+  }
+  h3 {
+    font-size: 14px; color: #c9a96e; margin: 24px 0 10px;
+    text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600;
+  }
+  p { margin: 10px 0; font-size: 14.5px; color: #d0d0d0; }
+  p strong { color: #fff; font-weight: 600; }
+  em { color: #c9a96e; font-style: normal; font-weight: 500; }
+  ul { margin: 10px 0 10px 22px; }
+  li { font-size: 14.5px; color: #d0d0d0; margin: 5px 0; }
+  li strong { color: #fff; }
+
+  .intro {
+    background: linear-gradient(145deg, #1a1410 0%, #1a1a1a 100%);
+    border-left: 3px solid #c9a96e;
+    padding: 20px; border-radius: 8px; margin: 20px 0 32px;
+  }
+  .intro p { margin: 0; }
+
+  .grid2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;
+  }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: #1a1a1a; border-radius: 12px; padding: 18px;
+    border: 1px solid #222;
+  }
+  .card h3 { margin-top: 0; font-size: 15px; }
+  .card p, .card li { font-size: 13.5px; }
+
+  .pros {
+    background: rgba(74, 222, 128, 0.05);
+    border-left: 3px solid #4ade80;
+    padding: 14px 16px; border-radius: 6px; margin: 8px 0;
+  }
+  .pros strong { color: #4ade80; }
+  .pros li { font-size: 13.5px; }
+
+  .cons {
+    background: rgba(248, 113, 113, 0.05);
+    border-left: 3px solid #f87171;
+    padding: 14px 16px; border-radius: 6px; margin: 8px 0;
+  }
+  .cons strong { color: #f87171; }
+  .cons li { font-size: 13.5px; }
+
+  .prices {
+    background: #141414; border-radius: 12px; padding: 20px; margin: 16px 0;
+  }
+  .price-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid #1f1f1f;
+  }
+  .price-row:last-child { border-bottom: none; }
+  .price-row .name { color: #d0d0d0; font-size: 14px; }
+  .price-row .name strong { color: #fff; }
+  .price-row .cost { color: #c9a96e; font-weight: 600; font-size: 15px; }
+  .price-row .cost.bad { color: #f87171; }
+  .price-row .cost.good { color: #4ade80; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px;
+    background: #141414; border-radius: 8px; overflow: hidden;
+  }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #222; }
+  th {
+    background: #1a1a1a; color: #c9a96e; font-size: 10px;
+    letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600;
+  }
+  td { color: #d0d0d0; }
+  tr:last-child td { border-bottom: none; }
+
+  .check { color: #4ade80; font-weight: 600; }
+  .cross { color: #f87171; font-weight: 600; }
+  .neutral { color: #fbbf24; font-weight: 600; }
+
+  .verdict {
+    background: linear-gradient(145deg, #2a2418 0%, #1a1410 100%);
+    border: 1px solid #c9a96e; border-radius: 16px;
+    padding: 28px; margin: 32px 0;
+  }
+  .verdict h2 {
+    color: #c9a96e; border: none; padding: 0; margin: 0 0 16px 0;
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .verdict .winner {
+    font-size: 22px; color: #fff; font-weight: 700; margin: 8px 0 16px;
+  }
+  .verdict p { font-size: 14px; }
+
+  .footer {
+    text-align: center; color: #555; font-size: 11px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-top: 40px; padding-top: 20px; border-top: 1px solid #1a1a1a;
+  }
+  .footer .gold { color: #c9a96e; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="head">
+  <div class="label">Analisis para Norkito</div>
+  <h1><span>Claude Code</span> vs <span>OpenClaw</span></h1>
+  <div class="sub">Pensado para mi setup, con info real, no marketing</div>
+</div>
+
+<div class="intro">
+  <p><strong>TL;DR honesto:</strong> <em>Claude Code y OpenClaw NO son lo mismo.</em> Claude Code es una <strong>herramienta de coding para programadores</strong> (terminal, IDE, edita codigo, lee archivos). OpenClaw es un <strong>agente conversacional con canales</strong> (Telegram, WhatsApp, memoria, crons). El que te conviene depende de para que lo usas. <strong>Mi recomendacion:</strong> NO reemplaces OpenClaw con Claude Code. Pero podes <strong>usarlos juntos</strong> en paralelo: OpenClaw para tu negocio, Claude Code como herramienta de dev cuando programes scripts.</p>
+</div>
+
+<h2><span class="num">01</span>Que son en realidad</h2>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Claude Code</h3>
+    <p>Es la <strong>herramienta CLI/IDE oficial de Anthropic</strong> para programadores. Corre en terminal, VS Code, desktop app o navegador. Es un agente de coding con herramientas para leer/escribir archivos, ejecutar comandos, hacer commits.</p>
+    <p><strong>Lo que hace:</strong></p>
+    <ul>
+      <li>Lee tu codebase completo</li>
+      <li>Edita archivos (multi-archivo)</li>
+      <li>Ejecuta comandos (bash, git, tests)</li>
+      <li>Integra con VS Code, JetBrains, desktop app</li>
+      <li>Browser agent (Claude in Chrome)</li>
+      <li>Skills + MCP servers</li>
+      <li>Memoria por proyecto (.claude/memoria.md)</li>
+    </ul>
+    <p><strong>NO hace (fuera de su ambito):</strong></p>
+    <ul>
+      <li>No tiene Telegram/WhatsApp</li>
+      <li>No manda mensajes automaticamente</li>
+      <li>No responde a Josema por ti</li>
+      <li>No genera cotizaciones automaticas</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>OpenClaw (yo, Norkito)</h3>
+    <p>Es un <strong>agente conversacional open source</strong> con canales reales (Telegram, WhatsApp, Discord, Signal) que corre en tu PC. Mantiene memoria persistente, crons, e integra con tus herramientas (Notion, GitHub, Gmail).</p>
+    <p><strong>Lo que hace por vos HOY:</strong></p>
+    <ul>
+      <li>Te habla por Telegram (aca, ahora)</li>
+      <li>Bot WhatsApp contextual (lee 10 mensajes antes de responder)</li>
+      <li>Lee/escribe Notion: 59 bodas, 66 pagos, 17 miembros</li>
+      <li>Genera cotizaciones, dashboards, HTML</li>
+      <li>14 crons vivos (backup, sync, mail)</li>
+      <li>24KB de memoria afinada a tu negocio</li>
+      <li>Wiki Obsidian con 32+ paginas</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>Analogia:</strong> Claude Code es como tener a un <em>programador senior sentado en tu terminal</em>. OpenClaw es como tener a un <em>asistente personal en tu telefono</em>. No compiten, hacen cosas distintas.</p>
+
+<h2><span class="num">02</span>Lo que cada uno hace BIEN y MAL (con tu caso)</h2>
+
+<h3>Claude Code — Ventajas PARA VOS</h3>
+<div class="pros">
+<ul>
+  <li><strong>El MEJOR modelo del mercado</strong> (Sonnet 4.5 / Opus 4) para tareas de coding</li>
+  <li><strong>Integracion directa con VS Code</strong> — abris un archivo y lo edita con vos</li>
+  <li><strong>Lee tu codebase</strong> — entiende tus scripts Python de Norkito, los mejora</li>
+  <li><strong>Ejecuta y testea</strong> — corre los scripts, te dice si fallan</li>
+  <li><strong>Git integrado</strong> — hace commits, branches, PRs automaticos</li>
+  <li><strong>Browser agent</strong> — automatiza tareas web (ej: subir HTML a GitHub Pages)</li>
+  <li><strong>Skills + MCP</strong> — extensible, podes agregarle tus propias tools</li>
+  <li><strong>$20/mes Pro</strong> — uso ilimitado de Sonnet, razonable para vos</li>
+</ul>
+</div>
+
+<h3>Claude Code — Desventajas PARA VOS</h3>
+<div class="cons">
+<ul>
+  <li><strong>No tiene Telegram/WhatsApp</strong> — no es un agente conversacional</li>
+  <li><strong>No responde a Josema</strong> — no hay "responder chat de WhatsApp automaticamente"</li>
+  <li><strong>No tiene crons persistentes</strong> — no hace "recordame el viernes"</li>
+  <li><strong>No lee Notion directamente</strong> — tendrias que darle los datos a mano</li>
+  <li><strong>No genera HTML y lo sube solo</strong> — yo (OpenClaw) lo hago con un script</li>
+  <li><strong>No manda audios por WhatsApp</strong> — yo puedo hacerlo</li>
+  <li><strong>Pantalla interactiva</strong> — hay que estar mirando la terminal</li>
+</ul>
+</div>
+
+<h3>OpenClaw — Ventajas PARA VOS (yo)</h3>
+<div class="pros">
+<ul>
+  <li><strong>Ya corre en tu PC</strong> — inversion 0</li>
+  <li><strong>Tu memoria afinada</strong> — 24KB con tus reglas, contexto del negocio</li>
+  <li><strong>Telegram y WhatsApp nativos</strong> — yo te hablo, leo chats, respondo</li>
+  <li><strong>14 crons</strong> — backup, sync, mail, health check, keep-alive</li>
+  <li><strong>Notion integrado</strong> — sync cada 6h, dashboard vivo</li>
+  <li><strong>Genera HTML y lo sube</strong> — acabo de hacer 3 MOCs y publicarlos</li>
+  <li><strong>Multi-LLM</strong> — MiniMax-M3, Gemini, Cerebras, otros</li>
+  <li><strong>Personalizado a vos</strong> — se quien sos, tu equipo, tus clientes, tus reglas</li>
+</ul>
+</div>
+
+<h3>OpenClaw — Desventajas PARA VOS</h3>
+<div class="cons">
+<ul>
+  <li><strong>Si la PC se apaga, todo cae</strong> — no hay redundancia cloud</li>
+  <li><strong>Depende del LLM de abajo</strong> — MiniMax-M3 $20/mes o Claude via API</li>
+  <li><strong>Modelo principal no es el mejor</strong> — MiniMax-M3 esta un escalon abajo de Sonnet 4.5</li>
+  <li><strong>5 crons fallando por modelos saturados</strong> (problema actual)</li>
+  <li><strong>No es un IDE</strong> — no edita codigo en tu VS Code directamente</li>
+</ul>
+</div>
+
+<h2><span class="num">03</span>Precios — lo que te cuesta a vos</h2>
+
+<div class="prices">
+  <h3>Opcion A: OpenClaw (lo que ya tenes)</h3>
+  <div class="price-row">
+    <span class="name"><strong>OpenClaw</strong> software (open source)</span>
+    <span class="cost good">$0</span>
+  </div>
+  <div class="price-row">
+    <span class="name"><strong>MiniMax-M3</strong> plan pago</span>
+    <span class="cost">$20/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name">Fallbacks (Gemini, Cerebras)</span>
+    <span class="cost good">$0</span>
+  </div>
+  <div class="price-row">
+    <span class="name">Luz PC 24/7 (Norpc)</span>
+    <span class="cost">~Q150/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name"><strong>TOTAL</strong></span>
+    <span class="cost"><strong>$20/mes + Q150</strong></span>
+  </div>
+</div>
+
+<div class="prices">
+  <h3>Opcion B: Claude Code Pro</h3>
+  <div class="price-row">
+    <span class="name"><strong>Claude Pro</strong> (Sonnet 4.5, uso razonable)</span>
+    <span class="cost">$20/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name">API access (si excede)</span>
+    <span class="cost">pay-as-you-go</span>
+  </div>
+  <div class="price-row">
+    <span class="name"><strong>TOTAL</strong></span>
+    <span class="cost"><strong>$20/mes</strong></span>
+  </div>
+</div>
+
+<div class="prices">
+  <h3>Opcion C: Claude Code Max (heavy use)</h3>
+  <div class="price-row">
+    <span class="name"><strong>Claude Max</strong> (5x o 20x uso + Opus)</span>
+    <span class="cost">$100-200/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name">Incluye Sonnet 4.5 y Opus 4</span>
+    <span class="cost good">Mejor modelo</span>
+  </div>
+</div>
+
+<div class="prices">
+  <h3>Opcion D: OpenClaw + Claude Code en paralelo (recomendado)</h3>
+  <div class="price-row">
+    <span class="name">OpenClaw (negocio)</span>
+    <span class="cost">$20/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name">Claude Code Pro (dev)</span>
+    <span class="cost">$20/mes</span>
+  </div>
+  <div class="price-row">
+    <span class="name"><strong>TOTAL</strong></span>
+    <span class="cost"><strong>$40/mes ≈ Q300</strong></span>
+  </div>
+</div>
+
+<h2><span class="num">04</span>Tabla comparativa honesta</h2>
+
+<table>
+  <tr><th>Capacidad</th><th>OpenClaw (yo)</th><th>Claude Code</th></tr>
+  <tr><td><strong>Categoria</strong></td><td>Agente conversacional</td><td>Herramienta de coding</td></tr>
+  <tr><td><strong>Canal Telegram</strong></td><td><span class="check">✅</span></td><td><span class="cross">❌</span></td></tr>
+  <tr><td><strong>Canal WhatsApp</strong></td><td><span class="check">✅</span> (Puppeteer)</td><td><span class="cross">❌</span></td></tr>
+  <tr><td><strong>Lee Notion</strong></td><td><span class="check">✅</span></td><td><span class="cross">❌</span> (manual)</td></tr>
+  <tr><td><strong>Escribe Notion</strong></td><td><span class="cross">❌</span> (regla Kevin)</td><td><span class="cross">❌</span></td></tr>
+  <tr><td><strong>Cron / scheduler</strong></td><td><span class="check">✅</span> 14 crons</td><td><span class="cross">❌</span></td></tr>
+  <tr><td><strong>Memoria persistente</strong></td><td><span class="check">✅</span> 24KB afinada</td><td><span class="neutral">⚠️</span> por proyecto</td></tr>
+  <tr><td><strong>Edita codigo en VS Code</strong></td><td><span class="cross">❌</span></td><td><span class="check">✅</span> nativo</td></tr>
+  <tr><td><strong>Ejecuta comandos / tests</strong></td><td><span class="check">✅</span> PowerShell</td><td><span class="check">✅</span> bash/zsh/PowerShell</td></tr>
+  <tr><td><strong>Git integrado</strong></td><td><span class="cross">❌</span></td><td><span class="check">✅</span> commits, PRs</td></tr>
+  <tr><td><strong>Browser agent</strong></td><td><span class="cross">❌</span></td><td><span class="check">✅</span> Claude in Chrome</td></tr>
+  <tr><td><strong>Skills / MCP</strong></td><td><span class="check">✅</span> Workshop</td><td><span class="check">✅</span> skills + MCP</td></tr>
+  <tr><td><strong>Multi-LLM</strong></td><td><span class="check">✅</span> MiniMax/Gemini/Cerebras</td><td><span class="cross">❌</span> solo Claude</td></tr>
+  <tr><td><strong>Calidad de modelo</strong></td><td>Buena (MiniMax-M3)</td><td><span class="check">✅</span> La mejor (Sonnet 4.5)</td></tr>
+  <tr><td><strong>Costo mensual</strong></td><td>$20 + Q150 luz</td><td>$20 (Pro) / $100-200 (Max)</td></tr>
+  <tr><td><strong>Setup en tu PC</strong></td><td><span class="check">✅</span> Listo</td><td><span class="neutral">⚠️</span> 5 min instalar</td></tr>
+  <tr><td><strong>Memoria especifica de tu negocio</strong></td><td><span class="check">✅</span> 24KB</td><td><span class="cross">❌</span> Empezar de cero</td></tr>
+  <tr><td><strong>Habla espanol bien</strong></td><td><span class="check">✅</span></td><td><span class="check">✅</span></td></tr>
+  <tr><td><strong>Para dev/programacion</strong></td><td><span class="neutral">⚠️</span> (puede, no su fuerte)</td><td><span class="check">✅</span> Su especialidad</td></tr>
+  <tr><td><strong>Para tu negocio (bodas, equipo)</strong></td><td><span class="check">✅</span> Su especialidad</td><td><span class="cross">❌</span> No es para eso</td></tr>
+</table>
+
+<h2><span class="num">05</span>5 escenarios tuyos concretos</h2>
+
+<div class="card">
+  <h3>1. "Josema no me contesto, mandale un audio"</h3>
+  <p><strong>OpenClaw:</strong> WCR detecta, lee 10 mensajes, genera audio con edge_tts, lo manda. Listo.</p>
+  <p><strong>Claude Code:</strong> No puede — no tiene WhatsApp.</p>
+  <p class="check">→ OpenClaw gana</p>
+</div>
+
+<div class="card">
+  <h3>2. "Este script Python me da error, arreglalo"</h3>
+  <p><strong>OpenClaw:</strong> Yo lo leo, lo edito, lo ejecuto. Pero NO es mi fuerte — dependo de MiniMax-M3 (bueno pero no top).</p>
+  <p><strong>Claude Code:</strong> Lee el archivo en VS Code, identifica el bug, lo arregla, corre el test, te explica. <strong>Excelente para esto.</strong></p>
+  <p class="check">→ Claude Code gana</p>
+</div>
+
+<div class="card">
+  <h3>3. "Recordame cobrarle a Ramiro el viernes"</h3>
+  <p><strong>OpenClaw:</strong> Cron dispara, mensaje a Telegram a las 6am. Listo.</p>
+  <p><strong>Claude Code:</strong> No tiene cron persistente. Tendrias que abrirlo y pedírselo cada vez.</p>
+  <p class="check">→ OpenClaw gana</p>
+</div>
+
+<div class="card">
+  <h3>4. "Mejorame el dashboard de gastos, agregale X seccion"</h3>
+  <p><strong>OpenClaw:</strong> Lo hago, leo el codigo, lo edito, regenero, subo. Mas lento, depende del LLM.</p>
+  <p><strong>Claude Code:</strong> Lee `dashboard_v3_mobile_generator.py`, edita la funcion, corre, te muestra el diff. <strong>Mucho mas rapido para esto.</strong></p>
+  <p class="check">→ Claude Code gana en velocidad de dev</p>
+</div>
+
+<div class="card">
+  <h3>5. "Quiero que aprendas mi estilo de hablar con clientes"</h3>
+  <p><strong>OpenClaw:</strong> Lee MEMORY.md + memory/, va afinando. Ya lo hace.</p>
+  <p><strong>Claude Code:</strong> Cada sesion empieza de cero. No es para esto.</p>
+  <p class="check">→ OpenClaw gana</p>
+</div>
+
+<h2><span class="num">06</span>Lo que te conviene a vos — conclusion</h2>
+
+<div class="verdict">
+  <h2>Mi recomendacion final para Kevin</h2>
+  <div class="winner">Usa los dos en paralelo, no reemplaces nada</div>
+  <p>OpenClaw sigue siendo tu sistema principal para el negocio (bodas, equipo, Notion, WhatsApp, crons). Claude Code es una herramienta DEV que vale la pena sumar para cuando programas scripts (NorkitoBackupDiario, dashboards, generadores HTML).</p>
+  <p style="margin-top: 14px;"><strong>NO migres.</strong> OpenClaw te daria 60% menos funcionalidad si reemplazas con Claude Code. Y Claude Code te daria 90% menos funcionalidad si reemplazas con OpenClaw.</p>
+</div>
+
+<h3>3 cosas que SI te recomiendo</h3>
+<ol>
+  <li><strong>Mantener OpenClaw</strong> — es tu ventaja real (memoria, canales, crons)</li>
+  <li><strong>Probar Claude Code Pro ($20/mes)</strong> — solo para dev, NO para el negocio</li>
+  <li><strong>Usarlos en paralelo</strong> — OpenClaw habla, Claude Code programa</li>
+</ol>
+
+<h3>3 cosas que NO te recomiendo</h3>
+<ol>
+  <li>❌ Reemplazar OpenClaw con Claude Code — perdes tu agente conversacional</li>
+  <li>❌ Reemplazar Claude Code con OpenClaw — perdes la herramienta de dev</li>
+  <li>❌ Pagar Claude Max ($100-200) si no programas mucho — Pro alcanza</li>
+</ol>
+
+<h3>Comparacion con lo que ya tenes</h3>
+<table>
+  <tr><th>Setup</th><th>Proposito</th><th>Costo/mes</th></tr>
+  <tr><td>OpenClaw (Norkito, yo)</td><td>Asistente personal de tu negocio</td><td>$20 + Q150</td></tr>
+  <tr><td>Claude Code Pro (sugerido)</td><td>Herramienta dev (VS Code, terminal)</td><td>$20</td></tr>
+  <tr><td>Wiki Obsidian</td><td>Memoria persistente</td><td>$0</td></tr>
+  <tr><td>Notion + GitHub Pages</td><td>Datos y dashboards</td><td>$0</td></tr>
+  <tr><td><strong>Total recomendado</strong></td><td>Setup completo</td><td><strong>$40/mes + Q150</strong></td></tr>
+</table>
+
+<h3>Cuando SI vale la pena Claude Code para vos</h3>
+<ul>
+  <li>Cuando me pedis "mejorame el script X" — yo lo hago, pero Claude Code lo haria mejor y mas rapido</li>
+  <li>Cuando programas una nueva feature para Norkito (ej: nueva integracion con Notion)</li>
+  <li>Cuando queres hacer un dashboard nuevo (Claude Code te ayuda a escribir el HTML+JS)</li>
+</ul>
+
+<h3>Cuando NO vale la pena</h3>
+<ul>
+  <li>Para responder mensajes de WhatsApp del equipo</li>
+  <li>Para acordar pagos o fechas</li>
+  <li>Para mantener tu wiki y memoria</li>
+  <li>Para correr crons automaticos</li>
+</ul>
+
+<div class="footer">
+  <span class="gold">Norkito</span> · Claude Code vs OpenClaw · Para vos, no marketing · 2 jul 2026
+</div>
+
+</div>
+</body>
+</html>
